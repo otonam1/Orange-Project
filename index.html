@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orange Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0805;
+    --panel: #14100a;
+    --panel-2: #1b130b;
+    --line: #3a2410;
+    --orange: #ff7a18;
+    --orange-hot: #ffa149;
+    --orange-dim: #8f4d12;
+    --text: #e6d8c3;
+    --muted: #9a8670;
+    --mono: "JetBrains Mono", Consolas, monospace;
+    --pixel: "VT323", "JetBrains Mono", monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(255, 122, 24, 0.07), transparent 55%),
+      linear-gradient(rgba(255, 122, 24, 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 122, 24, 0.028) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  /* Сканлайны — имитация ЭЛТ-экрана */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: repeating-linear-gradient(
+      0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 3px, rgba(0,0,0,0.07) 4px);
+  }
+
+  ::selection { background: var(--orange); color: #120c05; }
+
+  /* ── Верхняя системная панель ─────────────── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 52px;
+    background: rgba(11, 8, 5, 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .topbar .brand {
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .topbar .brand span { color: var(--muted); font-weight: 300; }
+
+  .topbar nav { display: flex; gap: 28px; }
+  .topbar nav a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .topbar nav a::before { content: "/ "; color: var(--orange-dim); }
+  .topbar nav a:hover { color: var(--orange); }
+
+  .topbar .clock {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--line);
+    padding: 4px 12px;
+  }
+
+  /* ── Общий контейнер ──────────────────────── */
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 40px 90px;
+  }
+
+  /* ── Шапка с загрузкой ────────────────────── */
+  header {
+    padding: 70px 0 50px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .boot {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 28px;
+  }
+  .boot span {
+    opacity: 0;
+    animation: bootline .1s forwards;
+  }
+  .boot span:nth-child(1) { animation-delay: .2s; }
+  .boot span:nth-child(2) { animation-delay: .7s; }
+  .boot span:nth-child(3) { animation-delay: 1.2s; }
+  .boot .ok { color: var(--orange); }
+
+  @keyframes bootline { to { opacity: 1; } }
+
+  h1 {
+    font-family: var(--pixel);
+    font-size: clamp(56px, 9vw, 118px);
+    line-height: .95;
+    letter-spacing: 4px;
+    color: var(--orange);
+    text-shadow: 0 0 30px rgba(255, 122, 24, 0.35);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    margin-top: 18px;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: .5px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 0;
+    margin-top: 42px;
+    border: 1px solid var(--line);
+  }
+  .stat {
+    padding: 18px 32px;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat b {
+    display: block;
+    font-family: var(--pixel);
+    font-size: 34px;
+    font-weight: 400;
+    color: var(--orange-hot);
+    line-height: 1;
+  }
+  .stat small {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Бегущая строка ───────────────────────── */
+  .ticker {
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 10px 0;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange-dim);
+  }
+  .ticker-track {
+    display: inline-block;
+    animation: ticker 40s linear infinite;
+  }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  /* ── Секции ───────────────────────────────── */
+  section { padding: 70px 0 10px; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin-bottom: 36px;
+  }
+  .sec-head .index {
+    font-family: var(--pixel);
+    font-size: 52px;
+    color: var(--orange-dim);
+    line-height: 1;
+  }
+  .sec-head h2 {
+    font-size: 15px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--orange-hot);
+    white-space: nowrap;
+  }
+  .sec-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), transparent);
+  }
+
+  /* ── Сетка карточек ───────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 26px;
+  }
+
+  .card {
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 30px 30px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color .25s, background .25s, transform .25s, box-shadow .25s;
+  }
+
+  /* Угловые скобки — как на прицеле / HUD */
+  .card::before, .card::after {
+    content: "";
+    position: absolute;
+    width: 22px; height: 22px;
+    border: 2px solid var(--orange-dim);
+    opacity: 0;
+    transition: opacity .25s, transform .25s;
+  }
+  .card::before {
+    top: -1px; left: -1px;
+    border-right: none; border-bottom: none;
+    transform: translate(-6px, -6px);
+  }
+  .card::after {
+    bottom: -1px; right: -1px;
+    border-left: none; border-top: none;
+    transform: translate(6px, 6px);
+  }
+  .card:hover {
+    border-color: var(--orange-dim);
+    background: var(--panel-2);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .5);
+  }
+  .card:hover::before, .card:hover::after {
+    opacity: 1;
+    transform: translate(0, 0);
+    border-color: var(--orange);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .led {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .led i {
+    width: 8px; height: 8px;
+    background: var(--orange);
+    box-shadow: 0 0 10px var(--orange);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .led.dev i {
+    background: var(--muted);
+    box-shadow: none;
+    animation: none;
+  }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  .card h3 {
+    font-family: var(--pixel);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange-hot);
+  }
+
+  .card p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  /* ── Кнопки ───────────────────────────────── */
+  .card-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 13px 24px;
+    border: 1px solid var(--orange);
+    color: var(--orange);
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+    transition: color .2s, border-color .2s;
+    cursor: pointer;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--orange);
+    transform: translateY(101%);
+    transition: transform .28s cubic-bezier(.6, 0, .3, 1);
+  }
+  .btn:hover { color: #120c05; }
+  .btn:hover::before { transform: translateY(0); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn.ghost {
+    border-color: var(--line);
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 11px;
+    padding: 12px 16px;
+  }
+  .btn.ghost::before { background: var(--muted); }
+  .btn.ghost:hover { color: #120c05; border-color: var(--muted); }
+
+  /* ── Журнал изменений ─────────────────────── */
+  .log {
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .log-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 20px;
+    padding: 16px 26px;
+    font-size: 13px;
+    border-bottom: 1px dashed var(--line);
+    transition: background .2s;
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-row:hover { background: var(--panel-2); }
+  .log-row time {
+    color: var(--orange-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-row span { color: var(--muted); }
+  .log-row span b { color: var(--orange-hot); font-weight: 400; }
+
+  /* ── Инфо-блок ────────────────────────────── */
+  .about {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+    background: var(--panel-2);
+    padding: 28px 32px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--muted);
+    max-width: 820px;
+  }
+  .about strong {
+    color: var(--orange-hot);
+    font-weight: 400;
+  }
+
+  /* ── Подвал ───────────────────────────────── */
+  footer {
+    margin-top: 80px;
+    border-top: 1px solid var(--line);
+    padding-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  footer a {
+    color: var(--orange-dim);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  footer a:hover { color: var(--orange); }
+
+  .end-line {
+    margin-top: 20px;
+    text-align: center;
+    font-family: var(--pixel);
+    font-size: 20px;
+    color: var(--orange-dim);
+    letter-spacing: 6px;
+  }
+
+  /* ── Появление при прокрутке ──────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 20px 70px; }
+    .topbar { padding: 0 20px; }
+    .topbar nav { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { flex-wrap: wrap; }
+    .log-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Orange Project</div>
+  <nav>
+    <a href="#projects">Проекты</a>
+    <a href="#log">Журнал</a>
+    <a href="#about">Об архиве</a>
+  </nav>
+  <div class="clock" id="clock">--:--:--</div>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="boot">
+      <span>&gt; initializing archive system ........... <span class="ok">OK</span></span><br>
+      <span>&gt; loading project index ................. <span class="ok">OK</span></span><br>
+      <span>&gt; connection established ............... <span class="ok">READY</span></span>
+    </div>
+    <h1>Orange<br>Project</h1>
+    <p class="subtitle">Центральный хаб локальных проектов. Все собранные сайты, инструменты и эксперименты — в одном каталоге. Каждая запись ведёт на рабочий сайт и репозиторий.</p>
+    <div class="stats">
+      <div class="stat"><b>03</b><small>всего проектов</small></div>
+      <div class="stat"><b>03</b><small>активных</small></div>
+      <div class="stat"><b>00</b><small>в разработке</small></div>
+    </div>
+  </header>
+
+</div>
+
+<div class="ticker">
+  <div class="ticker-track">
+    SYSTEM STATUS: OPERATIONAL /// PROJECTS ONLINE: 04 /// LAST DEPLOY: 2026.11.30 /// GITHUB PAGES LINK ESTABLISHED /// ARCHIVE VERSION 2.0 /// SYSTEM STATUS: OPERATIONAL /// PROJECTS ONLINE: 04 /// LAST DEPLOY: 2026.11.30 /// GITHUB PAGES LINK ESTABLISHED /// ARCHIVE VERSION 2.0 ///
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="projects">
+    <div class="sec-head">
+      <span class="index">01</span>
+      <h2>Активные проекты</h2>
+    </div>
+
+    <div class="grid">
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span>P.01 / Web — Landing</span>
+          <span class="led"><i></i>online</span>
+        </div>
+        <h3>Otonami</h3>
+        <p>Сайт-визитка проекта. Дизайн, контент и вёрстка — в актуальной версии на GitHub Pages.</p>
+        <div class="card-actions">
+          <a class="btn" href="https://otonam1.github.io/Otonami/" target="_blank" rel="noopener">[ Открыть ]</a>
+          <a class="btn ghost" href="https://github.com/Otonam1/Otonami" target="_blank" rel="noopener">[ Репозиторий ]</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span>P.02 / Web - Chess</span>
+          <span class="led"><i></i>online</span>
+        </div>
+        <h3>W645</h3>
+        <p>Веб-сайт в ретро-стиле, вдохновленный Macintosh System 1.</p>
+        <div class="card-actions">
+          <a class="btn" href="https://otonam1.github.io/w645/" target="_blank" rel="noopener">[ Открыть ]</a>
+          <a class="btn ghost" href="https://github.com/otonam1/w645" target="_blank" rel="noopener">[ Репозиторий ]</a>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span>P.03 / Web — Tool</span>
+          <span class="led"><i></i>online</span>
+        </div>
+        <h3>SeleneIDE</h3>
+        <p>SeleneIDE Браузерная IDE для написания и сохранения кода прямо на диск.</p>
+        <div class="card-actions">
+          <a class="btn" href="https://otonam1.github.io/SeleneIDE/" target="_blank" rel="noopener">[ Открыть ]</a>
+          <a class="btn ghost" href="https://github.com/otonam1/SeleneIDE" target="_blank" rel="noopener">[ Репозиторий ]</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="dev">
+    <div class="sec-head">
+      <span class="index">02</span>
+      <h2>В разработке</h2>
+    </div>
+
+    <div class="grid">
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span>P.05 / Status — Pre-release</span>
+          <span class="led dev"><i></i>offline</span>
+        </div>
+        <h3>Пока в разработке ничего нет</h3>
+        <p>.</p>
+        <div class="card-actions">
+          <a class="btn ghost" href="https://github.com/Otonam1/PROJECT5" target="_blank" rel="noopener">[ Репозиторий ]</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="sec-head">
+      <span class="index">03</span>
+      <h2>Журнал изменений</h2>
+    </div>
+
+    <div class="log">
+      <div class="log-row"><time>2026.11.30</time><span><b>ORANGE PROJECT v 0.1</b> — Создан orange project,обновлён интерфейс каталога, добавлен журнал изменений.</span></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head">
+      <span class="index">04</span>
+      <h2>Об архиве</h2>
+    </div>
+    <div class="about">
+      <strong>Orange Project</strong> — каталог моих проектов, собранных и размещённых на GitHub Pages.
+      Каждый проект ведёт на рабочий сайт и репозиторий с исходным кодом. Страница обновляется
+      по мере выпуска новых сборок. Все проекты разрабатываются в свободное время и существуют
+      в единственном экземпляре — для обучения, экспериментов и практических задач.
+    </div>
+  </section>
+
+  <footer>
+    <span>Orange Project — 2026</span>
+    <a href="https://github.com/Otonam1" target="_blank" rel="noopener">github.com/Otonam1</a>
+  </footer>
+
+  <div class="end-line">/// END OF TRANSMISSION ///</div>
+
+</div>
+
+<script>
+  // Живые часы в верхней панели
+  const clock = document.getElementById('clock');
+  setInterval(() => {
+    clock.textContent = new Date().toLocaleTimeString('ru-RU');
+  }, 1000);
+  clock.textContent = new Date().toLocaleTimeString('ru-RU');
+
+  // Появление карточек и секций при прокрутке
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
